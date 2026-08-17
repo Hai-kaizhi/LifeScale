@@ -115,14 +115,14 @@ jobs:
           cp .env.example .env
           docker compose config --quiet
       - name: Build backend image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: backend
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Build admin-web image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: admin-web
           push: false
