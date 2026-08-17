@@ -1,0 +1,9 @@
+# admin-web Docker 构建忽略
+.git
+node_modules
+dist
+*.log
+Dockerfile
+.dockerignore
+.env*
+!.env.example

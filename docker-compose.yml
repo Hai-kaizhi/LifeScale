@@ -1,0 +1,166 @@
+# ============================================================
+# LifeScale all-in-one 编排：一条命令跑起服务端全栈
+#   docker compose up -d --build
+# 组成：MySQL 8.4 + Redis 7.4 + backend(18080) + admin-web(8080)
+# 可选：MinIO 对象存储（docker compose --profile minio up -d）
+# 依赖：先复制 .env.example 为 .env（推荐用 scripts/setup 脚本自动生成）
+# ============================================================
+name: lifescale
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lifescale-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lifescale}
+      MYSQL_USER: ${MYSQL_USER:-lifescale}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 设置 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 设置 MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-storage-engine=InnoDB
+    ports:
+      - "${MYSQL_HOST_PORT:-13306}:3306"
+    volumes:
+      - lifescale-mysql-data:/var/lib/mysql
+    networks:
+      - lifescale-net
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "mysqladmin ping -h127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: lifescale-redis
+    restart: unless-stopped
+    # REDIS_PASSWORD 为空时不做 requirepass（本地演示）；生产请务必设置
+    command:
+      - "redis-server"
+      - "--appendonly"
+      - "yes"
+    ports:
+      - "${REDIS_HOST_PORT:-16379}:6379"
+    volumes:
+      - lifescale-redis-data:/data
+    networks:
+      - lifescale-net
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "redis-cli ping | grep -q PONG"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 可选对象存储（docker compose --profile minio up -d 启用；配合 SYNC_STORAGE_TYPE=minio）
+  minio:
+    image: minio/minio:RELEASE.2024-09-13T20-26-02Z
+    container_name: lifescale-minio
+    restart: unless-stopped
+    profiles: ["minio"]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lifescale_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?启用 minio 时请在 .env 设置 MINIO_ROOT_PASSWORD}
+    ports:
+      - "${MINIO_HOST_PORT:-19000}:9000"
+      - "${MINIO_CONSOLE_PORT:-19001}:9001"
+    volumes:
+      - lifescale-minio-data:/data
+    networks:
+      - lifescale-net
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-f"
+        - "http://127.0.0.1:9000/minio/health/live"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+    image: lifescale/backend:dev
+    container_name: lifescale-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      # 容器网络内主机名 = 服务名
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lifescale}
+      MYSQL_USER: ${MYSQL_USER:-lifescale}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      # 中台演示管理员（dev profile 用户名固定 admin；仅首次启动预置）
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-admin123456}
+      # 同步对象存储（默认 local 落卷；启用 minio 时改为 minio 并配置下面几项）
+      SYNC_STORAGE_TYPE: ${SYNC_STORAGE_TYPE:-local}
+      SYNC_LOCAL_ROOT: /data/sync
+      SYNC_ENDPOINT: ${SYNC_ENDPOINT:-http://minio:9000}
+      SYNC_ACCESS_KEY: ${SYNC_ACCESS_KEY:-lifescale_minio}
+      SYNC_SECRET_KEY: ${SYNC_SECRET_KEY:-}
+      SYNC_BUCKET: ${SYNC_BUCKET:-lifescale-sync}
+      TZ: Asia/Shanghai
+    volumes:
+      - lifescale-sync-data:/data/sync
+    ports:
+      - "${BACKEND_PORT:-18080}:18080"
+    networks:
+      - lifescale-net
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "wget -qO- http://127.0.0.1:18080/api/ping >/dev/null 2>&1 || exit 1"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  admin-web:
+    build:
+      context: ./admin-web
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:18080}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/admin/}
+    image: lifescale/admin-web:dev
+    container_name: lifescale-admin-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${ADMIN_WEB_PORT:-8080}:8080"
+    networks:
+      - lifescale-net
+
+networks:
+  lifescale-net:
+    name: lifescale-net
+    driver: bridge
+
+# 卷使用项目作用域自动命名（lifescale_mysql-data 等），
+# 避免与本机旧版内部工程（lifescale-infra）遗留的命名卷冲突。
+volumes:
+  lifescale-mysql-data:
+  lifescale-redis-data:
+  lifescale-minio-data:
+  lifescale-sync-data:

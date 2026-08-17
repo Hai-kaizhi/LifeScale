@@ -1,0 +1,70 @@
+# ============================================================
+# LifeScale Open Source Edition — root .gitignore
+# 原则：环境变量/密钥/构建产物/内部数据永不入库。
+# ============================================================
+
+# ---------- secrets & local env ----------
+.env
+.env.*
+!.env.example
+!.env.prod.example
+*.pem
+*.key
+*.p12
+*.p8
+id_rsa
+id_ed25519
+secrets.*
+
+# ---------- Node.js / frontends ----------
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---------- Java / Maven ----------
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+hs_err_pid*
+
+# ---------- Rust / Tauri ----------
+src-tauri/target/
+src-tauri/gen/
+
+# ---------- Flutter / Dart ----------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+android/.gradle/
+android/local.properties
+*.iml
+
+# ---------- IDE / OS ----------
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- runtime logs & scratch ----------
+logs/
+*.log.gz
+desktop/tmp/
+
+# ---------- internal / runtime data (never publish) ----------
+.zcode/
+.playwright-mcp/
+runtime-data/
+deploy/releases/
+dev-scripts/runtime/

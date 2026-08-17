@@ -1,0 +1,109 @@
+# 开发环境：连接 infra-compose（本机 IDE 调试时，backend 通过宿主机映射端口访问容器实例）
+spring:
+  # ===== MySQL（真相源） =====
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:13306}/${MYSQL_DATABASE:lifescale}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:lifescale}
+    password: ${MYSQL_PASSWORD:lifescale_pwd_dev_only}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  # ===== Flyway 迁移（R-INF-206，backend 启动时建表） =====
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+    clean-disabled: false
+
+  # ===== Redis（易失缓存） =====
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:16379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 0
+
+  # ===== 邮件（QQ/Foxmail 邮箱 SMTP，未配置时由 ConsoleMailSender 降级打印验证码） =====
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:your@example.com}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+          starttls:
+            enable: true
+
+# ===== 认证安全配置（R-INF-207） =====
+lifescale:
+  security:
+    # JWT HS256 密钥（≥256bit，开发弱密钥占位，生产走密钥管理）
+    jwt:
+      secret: ${JWT_SECRET:lifescale-dev-jwt-secret-key-must-be-at-least-256-bits-long-replace-in-prod}
+      # 访问令牌有效期（秒）= 30 分钟
+      access-token-ttl: 1800
+      # 刷新令牌有效期（秒）= 30 天
+      refresh-token-ttl: 2592000
+      issuer: ${JWT_ISSUER:lifescale}
+      audience: ${JWT_AUDIENCE:lifescale-client}
+    # 验证码
+    verification:
+      code-ttl: 600
+      max-fail-attempts: 5
+      code-length: 6
+    # 限频
+    rate-limit:
+      email-cooldown-seconds: 60
+      email-daily-limit: 20
+      ip-daily-limit: 100
+  mail:
+    # 未配置 SMTP host 时，邮件降级为控制台打印（开发友好）
+    from: ${MAIL_FROM:your@example.com}
+    console-fallback: true
+  admin:
+    # 超级管理员预置（AdminInitializer；admin 表无该用户名时启动插入）
+    bootstrap:
+      username: admin
+      # dev 默认演示账号，仅限本地；生产通过 ADMIN_BOOTSTRAP_PASSWORD 注入
+      password: ${ADMIN_BOOTSTRAP_PASSWORD:admin123456}
+      email: admin@lifescale.local
+  audit:
+    # 认证审计保留天数（账号模块 §3）
+    retain-days: 180
+  sync:
+    # 对象存储实现类型：local（本地磁盘，默认）/ minio（MinIO/OSS，presigned 直传）
+    # v0.4.1 默认 local：对象落 local-root，后端流式中转，不依赖 docker/MinIO
+    # 未来切 OSS：新增实现 + 改 storage-type: minio（或新增 oss）
+    storage-type: ${SYNC_STORAGE_TYPE:local}
+    local-root: ${SYNC_LOCAL_ROOT:../runtime-data/sync}
+    # MinIO 对象存储（infra-compose 提供，19000 端口；R-INF-209；仅 storage-type=minio 时生效）
+    endpoint: ${SYNC_ENDPOINT:http://localhost:19000}
+    access-key: ${SYNC_ACCESS_KEY:lifescale_minio}
+    secret-key: ${SYNC_SECRET_KEY:lifescale_minio_pwd_dev_only}
+    bucket: ${SYNC_BUCKET:lifescale-sync-dev}
+    presign-ttl: 900
+    quota-bytes: 2147483648
+    changeset-limit: 500
+
+logging:
+  level:
+    root: INFO
+    com.lifescale: DEBUG
+    org.springframework.security: INFO

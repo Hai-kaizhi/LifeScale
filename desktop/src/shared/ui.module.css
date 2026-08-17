@@ -1,0 +1,303 @@
+.button {
+  display: inline-flex;
+  min-height: var(--button-height-md);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--button-radius);
+  padding: 0 var(--button-padding-x);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+/*
+ * Constrain icons inside Button to the standard button-icon size so lucide's
+ * default 24px doesn't blow up the button height or look oversized next to
+ * other toolbar controls.
+ */
+.button svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.secondary {
+  border-color: var(--color-border-strong);
+  background: white;
+  color: var(--color-text);
+}
+
+.secondary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.danger {
+  background: var(--color-error);
+  color: white;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.cardHeader h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cardHeader p {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.errorBanner,
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 30%, white);
+  border-radius: 10px;
+  background: var(--color-error-soft);
+  padding: 13px 14px;
+  color: var(--color-error-strong);
+}
+
+.errorBanner > svg,
+.notice > svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.bannerContent {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.bannerContent span {
+  color: var(--color-text);
+}
+
+.bannerContent small {
+  color: var(--color-text-secondary);
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notice {
+  align-items: center;
+  border-color: transparent;
+}
+
+.notice_success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.notice_warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+}
+
+.notice_error {
+  background: var(--color-error-soft);
+  color: var(--color-error-strong);
+}
+
+.notice_info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: rgb(43 38 32 / 35%);
+  padding: clamp(12px, 3vw, 24px);
+}
+
+.modal {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 2 * clamp(12px, 3vw, 24px));
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-overlay);
+}
+
+@media (max-height: 700px) {
+  .modalHeader {
+    padding: 14px 18px 12px;
+  }
+
+  .modalBody {
+    padding: 16px 18px 18px;
+  }
+}
+
+.modalCompact {
+  width: min(480px, 100%);
+}
+
+.modalWide {
+  width: min(1100px, 100%);
+}
+
+.modalHeader {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(255 255 255 / 96%);
+  padding: 20px 22px 16px;
+}
+
+.modalHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.modalCompact .modalHeader h2 {
+  font-size: 17px;
+}
+
+.modalHeader p {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.modalBody {
+  padding: 22px;
+}
+
+.iconButton {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.iconButton svg {
+  width: 19px;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.emptyState strong {
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.emptyState p {
+  max-width: 400px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.emptyIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.spin {
+  width: 17px;
+  height: 17px;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

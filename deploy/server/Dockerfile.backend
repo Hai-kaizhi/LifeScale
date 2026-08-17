@@ -1,0 +1,19 @@
+# ============================================================================
+# LifeScale 后端运行镜像
+# jar 由开发机一键打包（deploy\build-backend.bat）后随目录上传，
+# 服务器只负责运行，不在容器里编译（无需 Maven）。
+# ============================================================================
+FROM eclipse-temurin:21-jre-alpine
+
+RUN addgroup -S lifescale && adduser -S lifescale -G lifescale \
+    && mkdir -p /data/sync /app/logs \
+    && chown -R lifescale:lifescale /data /app
+
+WORKDIR /app
+COPY lifescale-backend.jar app.jar
+
+USER lifescale
+EXPOSE 18080
+ENV TZ=Asia/Shanghai
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

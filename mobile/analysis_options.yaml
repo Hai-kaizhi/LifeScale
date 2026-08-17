@@ -1,0 +1,23 @@
+# LifeScale 移动端静态分析配置。
+# 遵循开发规范 §2：flutter_lints 强制启用，CI 阻断新增告警；Effective Dart 命名。
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "lib/generated/**"
+
+linter:
+  rules:
+    avoid_print: true
+    prefer_single_quotes: true
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    require_trailing_commas: true
+    unnecessary_const: true
+    unnecessary_new: true
+    use_key_in_widget_constructors: true

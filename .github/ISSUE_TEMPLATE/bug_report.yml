@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a bug
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供可复现信息。
+  - type: dropdown
+    id: component
+    attributes:
+      label: 端 / Component
+      options:
+        - Backend (server)
+        - Admin Web (中台 Web)
+        - Desktop (Tauri 桌面端)
+        - Mobile (Flutter 移动端)
+        - Docker / 部署
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 分支 / tag / commit，或自建版本
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象 / What happened
+      description: 期望行为 vs 实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 运行 docker compose up -d --build
+        2. 打开 http://localhost:8080/admin/
+        3. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / Logs
+      description: 相关日志（后端：docker compose logs backend）
+      render: shell

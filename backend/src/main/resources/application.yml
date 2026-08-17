@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: lifescale-backend
+  profiles:
+    # 默认开发环境：连接 infra-compose（localhost:13306/16379）
+    active: dev
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 16MB
+
+server:
+  # 沿用 dev-scripts/ports.psd1 预留的后端端口
+  port: 18080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+# 健康检查（RINF205-5）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+  health:
+    # 邮件健康检查关闭：dev 环境用控制台降级发信（无 SMTP），健康探测无意义；
+    # 生产环境配置真实 SMTP 后可按需开启
+    mail:
+      enabled: false
+
+# MyBatis Plus（mysql 规范：无外键、应用层维护关系、逻辑删除、自动填充）
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      table-underline: true
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# Knife4j 文档增强
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: account
+      paths-to-match: /auth/**,/users/**
+      display-name: 账号域
+    - group: admin
+      paths-to-match: /admin/**
+      display-name: 中台域
+    - group: audit
+      paths-to-match: /audit/**
+      display-name: 审计域
+    - group: sync
+      paths-to-match: /sync/**
+      display-name: 云同步域

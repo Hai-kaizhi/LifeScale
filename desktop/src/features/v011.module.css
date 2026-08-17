@@ -1,0 +1,946 @@
+.knowledgeCollapsedButton {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin: 22px auto 0;
+  place-items: center;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-3);
+  cursor: pointer;
+}
+
+.markdownAnchorHighlight {
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 6px var(--color-primary-soft);
+  transition: background 1.8s ease, box-shadow 1.8s ease;
+}
+
+.knowledgeCollapsedButton:hover,
+.knowledgeCollapsedButton[aria-current="page"] {
+  color: var(--orange-700);
+  background: var(--color-primary-soft);
+}
+
+.knowledgeModule {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 96px;
+  margin-top: 22px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-4);
+}
+
+.knowledgeModuleExpanded {
+  min-height: 140px;
+  flex: 1 1 0;
+}
+
+/* 折叠态：紧凑圆角矩形，无下方留白（min-height 归零 + header 分割线隐藏） */
+.knowledgeModuleCollapsed {
+  min-height: 0;
+}
+
+.knowledgeModuleCollapsed > header {
+  border-bottom: 0;
+}
+
+.knowledgeModule > header,
+.knowledgeTrashRow,
+.treeRow {
+  display: flex;
+  align-items: center;
+}
+
+.knowledgeModule > header {
+  min-height: 42px;
+  gap: 7px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.knowledgeModule > header strong {
+  min-width: 0;
+  flex: 1;
+  font-size: var(--font-size-sm);
+}
+
+.iconButton {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.iconButton:focus-visible {
+  color: var(--orange-700);
+  background: var(--color-primary-soft);
+}
+
+.iconButton svg,
+.knowledgeModule header svg,
+.knowledgeCollapsedButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.knowledgeTree {
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 5px;
+  overflow: auto;
+}
+
+.knowledgeEmpty,
+.knowledgeLoading {
+  display: grid;
+  min-height: 52px;
+  place-items: center;
+  padding: 10px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.treeRow {
+  position: relative;
+  min-width: 0;
+  min-height: 30px;
+  gap: 2px;
+  padding: 0 4px 0 calc(4px + var(--knowledge-depth, 0) * 16px);
+  border-radius: 8px;
+  cursor: grab;
+  transition:
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.treeRow:hover {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.treeRow:active {
+  cursor: grabbing;
+}
+
+.treeRowActive {
+  color: var(--orange-800);
+  background: var(--color-primary-soft);
+}
+
+.treeDragging {
+  opacity: 0.35;
+}
+
+.treeDropInside {
+  outline: 2px solid var(--orange-500);
+  outline-offset: -2px;
+  background: var(--color-primary-soft);
+}
+
+.treeDropInvalid {
+  outline: 2px solid var(--color-error);
+  outline-offset: -2px;
+  background: var(--color-error-soft);
+}
+
+.treeDropBefore::before,
+.treeDropAfter::after {
+  position: absolute;
+  right: 4px;
+  left: calc(4px + var(--knowledge-depth, 0) * 16px);
+  z-index: 2;
+  height: 2px;
+  content: "";
+  border-radius: 999px;
+  background: var(--orange-500);
+  box-shadow: -3px 0 0 1px var(--orange-500);
+}
+
+.treeDropBefore::before {
+  top: -1px;
+}
+
+.treeDropAfter::after {
+  bottom: -1px;
+}
+
+.treeDragHandle {
+  display: grid;
+  width: 12px;
+  flex: 0 0 12px;
+  place-items: center;
+  color: var(--color-text-muted);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.treeDragHandle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.treeRow:hover .treeDragHandle,
+.treeRow:focus-within .treeDragHandle,
+.treeDragging .treeDragHandle {
+  opacity: 0.72;
+}
+
+.treeChevron {
+  display: grid;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.treeChevron svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Spacer aligning nested note rows with the chevron of sibling folders. */
+.treeLeafIndent {
+  flex: 0 0 auto;
+  width: 18px;
+}
+
+.treeMain {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.treeMain span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treeMain svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+/* Hover-only action cluster (➕ + ⋯). Hidden until the row is hovered or
+ * focused, mirroring Obsidian / VS Code file trees. */
+.treeRowActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.treeRow:hover .treeRowActions,
+.treeRow:focus-within .treeRowActions,
+.treeRowActive .treeRowActions {
+  opacity: 1;
+}
+
+.knowledgeTreeRows {
+  min-height: 100%;
+  padding-bottom: 28px;
+  border-radius: 8px;
+}
+
+.knowledgeRootDropTarget {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent calc(100% - 26px),
+      var(--color-primary-soft) calc(100% - 26px)
+    );
+}
+
+.knowledgeDragOverlay {
+  pointer-events: none;
+}
+
+.knowledgeDragPreview {
+  display: flex;
+  max-width: 240px;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 7px;
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9px;
+  transform: scale(1.02);
+}
+
+.knowledgeDragPreview svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.knowledgeDragPreview span {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.knowledgeTrashRow {
+  width: 100%;
+  min-height: 35px;
+  flex: 0 0 35px;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.knowledgeTrashRow span {
+  flex: 1;
+}
+
+.knowledgeTrashRow svg {
+  width: 15px;
+}
+
+.contextMenu {
+  position: fixed;
+  z-index: 90;
+  display: grid;
+  min-width: 150px;
+  padding: 5px;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-4);
+}
+
+.contextMenu button {
+  min-height: 32px;
+  padding: 0 10px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.contextMenu button:hover,
+.contextMenu button:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+.contextDanger {
+  color: var(--color-danger) !important;
+}
+
+.formStack {
+  display: grid;
+  gap: 14px;
+}
+
+.formStack label {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.formStack input,
+.formStack textarea,
+.formStack select {
+  width: 100%;
+  padding: 10px 11px;
+  color: var(--color-text);
+  font: inherit;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.inlineError {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.trashList {
+  display: grid;
+  gap: 8px;
+  max-height: 340px;
+  overflow: auto;
+}
+
+.trashItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.trashItemInfo {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.trashItemActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trashItem small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trashRemaining {
+  color: var(--color-text-muted);
+}
+
+.trashUrgent {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.documentWorkspace,
+.knowledgeLanding {
+  min-height: 100%;
+  padding: clamp(22px, 4vw, 52px);
+}
+
+.documentWorkspace {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding: clamp(18px, 2.4vw, 32px) clamp(18px, 3.2vw, 44px) 24px;
+  overflow: hidden;
+}
+
+.knowledgeLanding {
+  display: grid;
+  place-items: center;
+}
+
+.knowledgeLanding > div {
+  max-width: 560px;
+  padding: 44px;
+  text-align: center;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-5);
+  box-shadow: var(--shadow-2);
+}
+
+/* When the sidebar is collapsed (narrow window), the knowledge tree is
+   rendered inline in the main area so the user can still browse and manage
+   notes. The panel fills the available height and caps width for readability. */
+.knowledgeInlinePanel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding: clamp(18px, 3vw, 36px);
+  overflow: hidden;
+}
+
+.knowledgeInlinePanel > section {
+  /* Override the sidebar's flex-shrink/sidbar-margin rules so the module
+     fills the inline panel height and drops the sidebar-only top margin. */
+  flex: 1 1 auto;
+  margin-top: 0;
+  max-width: 720px;
+  width: 100%;
+  align-self: center;
+}
+
+.documentHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.documentIdentity {
+  min-width: 0;
+  flex: 1;
+}
+
+.documentHeader h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.documentHeader p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+.documentHeader {
+  min-height: 50px;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.documentHeader h1 {
+  overflow: hidden;
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentTitleButton {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: text;
+}
+
+.documentTitleButton:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.documentTitleInput {
+  width: min(100%, 520px);
+  height: 34px;
+  padding: 2px 8px;
+  color: var(--color-text);
+  font: 700 clamp(21px, 2.2vw, 27px) / 1.2 inherit;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.documentTitleInput:disabled {
+  opacity: 0.65;
+}
+
+.documentHeader .documentTitleError {
+  color: var(--color-error);
+}
+
+.documentHeader p {
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentBackButton {
+  width: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+.documentBackButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.documentActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.documentModeButton {
+  min-height: 32px;
+  gap: 6px;
+  padding: 0 10px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-3);
+}
+
+.documentModeButton:hover {
+  color: var(--orange-700);
+  background: var(--color-primary-soft);
+  border-color: var(--orange-200);
+}
+
+.documentModeButton svg,
+.sourceProtectionBadge svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sourceProtectionBadge {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.editorCard {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-4);
+  box-shadow: none;
+}
+
+.sourceEditor {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 30px clamp(24px, 5vw, 72px) 56px;
+  overflow: auto;
+  color: var(--color-text);
+  font: 15px/1.75 ui-monospace, SFMono-Regular, Consolas, monospace;
+  resize: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.sourceEditor::selection {
+  color: var(--color-text);
+  background: color-mix(in srgb, #3478d4 42%, transparent);
+}
+
+.milkdownShell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  padding: 0;
+  overflow: auto;
+}
+
+.milkdownShell > div {
+  height: 100%;
+  min-height: 100%;
+}
+
+.milkdownShell :global(.milkdown) {
+  height: 100%;
+  min-height: 100%;
+  --lifescale-editor-cursor: var(--orange-700);
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--color-text);
+  --crepe-color-surface: var(--color-surface-warm);
+  --crepe-color-surface-low: var(--color-border);
+  --crepe-color-on-surface: var(--color-text);
+  --crepe-color-on-surface-variant: var(--color-text-muted);
+  --crepe-color-outline: var(--color-border-strong);
+  --crepe-color-primary: var(--orange-700);
+  --crepe-color-secondary: var(--orange-100);
+  --crepe-color-on-secondary: var(--orange-900);
+  --crepe-color-hover: var(--color-primary-soft);
+  --crepe-color-selected: var(--orange-100);
+  --crepe-font-title: inherit;
+  --crepe-font-default: inherit;
+  background: transparent;
+}
+
+.milkdownShell :global(.milkdown .ProseMirror) {
+  width: min(100%, 860px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 34px clamp(24px, 5vw, 64px) 72px;
+  caret-color: var(--lifescale-editor-cursor);
+  color: var(--color-text);
+  outline: 0;
+}
+
+.milkdownShell :global(.milkdown .ProseMirror ::selection) {
+  color: var(--color-text);
+  background: color-mix(in srgb, #3478d4 42%, transparent);
+}
+
+/* Milkdown preserves a Markdown soft break as an inline hardbreak node, but
+ * renders it as a space by default. Displaying that marker as a zero-height
+ * block gives Obsidian-compatible line wrapping without rewriting the source. */
+.milkdownShell
+  :global(
+    .milkdown
+      .ProseMirror
+      span[data-type="hardbreak"][data-is-inline="true"]
+  ) {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+}
+
+.milkdownShell :global(.milkdown .ProseMirror-focused) {
+  --prosemirror-virtual-cursor-color: var(--lifescale-editor-cursor);
+}
+
+.milkdownShell :global(.milkdown .crepe-drop-cursor) {
+  background: var(--lifescale-editor-cursor);
+  opacity: 0.9;
+}
+
+.milkdownShell :global(.milkdown .ProseMirror-gapcursor::after) {
+  border-top: 2px solid var(--lifescale-editor-cursor);
+}
+
+.milkdownShell :global(.milkdown .crepe-placeholder::before) {
+  color: color-mix(in srgb, var(--color-text-muted), transparent 12%);
+}
+
+.milkdownShell :global(.milkdown-block-handle[data-show="false"]) {
+  display: none;
+}
+
+.milkdownShell :global(.milkdown-block-handle[data-show="true"]) {
+  opacity: 0.82;
+}
+
+.milkdownShell
+  :global(.milkdown-block-handle[data-show="true"] .operation-item svg) {
+  fill: var(--color-text-secondary);
+}
+
+.milkdownShell
+  :global(.milkdown-block-handle[data-show="true"] .operation-item:hover svg),
+.milkdownShell
+  :global(
+    .milkdown-block-handle[data-show="true"] .operation-item:focus-visible svg
+  ) {
+  fill: var(--orange-700);
+}
+
+.milkdownShell
+  :global(
+    .milkdown-block-handle[data-show="true"] .operation-item:focus-visible
+  ) {
+  outline: 2px solid var(--orange-500);
+  outline-offset: 1px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu) {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-2);
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .tab-group) {
+  padding: 7px 7px 0;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .tab-group ul) {
+  gap: 4px;
+  padding: 4px 5px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .tab-group ul li) {
+  padding: 3px 7px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .menu-groups) {
+  max-height: min(300px, 45vh);
+  padding: 0 7px 7px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .menu-groups .menu-group h6) {
+  padding: 8px 7px 5px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .menu-groups .menu-group li) {
+  min-width: 184px;
+  gap: 9px;
+  padding: 7px;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .menu-groups .menu-group li svg) {
+  width: 17px;
+  height: 17px;
+  color: var(--color-text-secondary);
+  fill: var(--color-text-secondary);
+  opacity: 0.88;
+}
+
+.milkdownShell :global(.milkdown .milkdown-slash-menu .menu-groups .menu-group li > span) {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.milkdownShell
+  :global(
+    .milkdown .milkdown-slash-menu .menu-groups .menu-group li:is(.hover, .active) svg
+  ) {
+  color: var(--orange-700);
+  fill: var(--orange-700);
+  opacity: 1;
+}
+
+.markdownBody {
+  color: var(--color-text);
+  line-height: 1.75;
+}
+
+.markdownBody a {
+  color: var(--orange-700);
+}
+
+.markdownBody table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdownBody th,
+.markdownBody td {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-strong);
+}
+
+@media (max-width: 900px) {
+  .documentHeader {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* —— 知识库云服务图标（v0.4.1+ 同步状态入口）—— */
+.cloudIconWrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.cloudSpin {
+  animation: cloudSpin 1s linear infinite;
+}
+
+@keyframes cloudSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cloudBadge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  border-radius: 8px;
+  background: var(--color-info, #3e7cb1);
+}
+
+.cloudBadgeConflict {
+  background: var(--color-error, #c0504d);
+}
+
+.cloudBadgeError {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--color-warning, #d98e2b);
+}

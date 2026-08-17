@@ -1,0 +1,156 @@
+.dialogCopy {
+  margin: 0 0 22px;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+
+.dialogActions,
+.dialogActionsBetween {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialogActionsBetween {
+  justify-content: space-between;
+}
+
+.formStack {
+  display: grid;
+  gap: 17px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field > span,
+.fieldset legend {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--color-text);
+  background: white;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-input);
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.scheduleContentField {
+  position: relative;
+}
+
+.scheduleContentField span em {
+  color: var(--color-error-strong);
+  font-style: normal;
+}
+
+.scheduleContentField textarea {
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  padding-bottom: 28px;
+  font: inherit;
+  line-height: 1.65;
+  resize: none;
+}
+
+.scheduleContentField small {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.fieldError {
+  margin: 8px 0 0;
+  color: var(--color-error-strong);
+  font-size: 12px;
+}
+
+.fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 7px;
+}
+
+.categoryChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.categoryChoices button {
+  min-height: 40px;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  background: white;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+}
+
+.categoryChoices button[aria-pressed="true"] {
+  color: white;
+  font-weight: 700;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgb(232 150 81 / 12%);
+}
+
+.pendingList {
+  display: grid;
+  gap: 10px;
+}
+
+.pendingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.pendingItem > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 12px;
+}
+
+.pendingItem time {
+  font: 700 13px "JetBrains Mono", Consolas, monospace;
+}
+
+.pendingItem span {
+  color: var(--color-warning-strong);
+  font-size: 12px;
+}
+
+.pendingItem small {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+}

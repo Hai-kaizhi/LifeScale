@@ -1,0 +1,225 @@
+:root {
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  color: #3d362f;
+  background: #fafaf7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  /*
+   * ====================================================================
+   * DESIGN TOKEN SYSTEM — three-layer architecture for theme support
+   * ====================================================================
+   *
+   * Layer 1 — Primitive palette (raw color values, never referenced directly
+   *           by components). These are the "atoms" of the color system.
+   * Layer 2 — Semantic tokens (what components reference). These map primitives
+   *           to UI roles. To add a dark theme, override THIS layer under
+   *           [data-theme="dark"] — zero component changes needed.
+   * Layer 3 — Component tokens (optional aliases for repeated patterns).
+   *
+   * Future dark Theme example (architecture-ready, not implemented yet):
+   *   [data-theme="dark"] {
+   *     --color-bg: var(--gray-950);
+   *     --color-surface: var(--gray-900);
+   *     --color-text: var(--gray-50);
+   *     ... (only override the semantic layer)
+   *   }
+   * ====================================================================
+   */
+
+  /* ---- Layer 1: Primitive palette ----------------------------------- */
+
+  /* Orange / brand — softened for a lighter, warmer feel */
+  --orange-50: #fff5ec;
+  --orange-100: #fdf3ec;
+  --orange-200: #fff5ec;
+  --orange-300: #f0c8a0;
+  --orange-500: #e89651;
+  --orange-600: #d49166;
+  --orange-700: #b87a52;
+
+  /* Gray / neutral */
+  --gray-50: #fafaf7;
+  --gray-100: #f5f2eb;
+  --gray-200: #ede9e0;
+  --gray-300: #e8e2d9;
+  --gray-400: #eee8df;
+  --gray-500: #d9d2c7;
+  --gray-700: #81766a;
+  --gray-800: #6b6358;
+  --gray-900: #3d362f;
+  --gray-950: #423a32;
+
+  /* Semantic colors (primitives) */
+  --green-500: #3f8f5c;
+  --green-600: #5f9b45;
+  --red-500: #c0504d;
+  --red-700: #9c3634;
+  --blue-500: #3e7cb1;
+  --amber-500: #d98e2b;
+  --amber-700: #9a5b10;
+
+  /* Translucent surfaces */
+  --surface-card: rgba(255, 254, 250, 0.96);
+  --surface-panel: rgba(255, 254, 250, 0.98);
+
+  /* ---- Layer 2: Semantic tokens (light theme default) --------------- */
+  /* Components reference ONLY these. Override under [data-theme] to theme. */
+
+  /* Backgrounds & surfaces */
+  --color-bg: var(--gray-50);
+  --color-surface: #ffffff;
+  --color-surface-warm: #fffefa;
+  --color-elevated: var(--gray-100);
+
+  /* Borders & dividers */
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-500);
+  --color-divider: var(--gray-400);
+
+  /* Text */
+  --color-text: var(--gray-900);
+  --color-text-secondary: var(--gray-800);
+  --color-text-muted: var(--gray-700);
+
+  /* Brand / primary */
+  --color-primary: var(--orange-500);
+  --color-primary-hover: var(--orange-700);
+  --color-primary-soft: var(--orange-100);
+  --color-accent: #dba078;
+
+  /* Feedback colors */
+  --color-success: var(--green-500);
+  --color-success-soft: #eaf5ed;
+  --color-warning: var(--amber-500);
+  --color-warning-strong: var(--amber-700);
+  --color-warning-soft: #fff3df;
+  --color-error: var(--red-500);
+  --color-error-strong: var(--red-700);
+  --color-error-soft: #fcebea;
+  --color-info: var(--blue-500);
+  --color-info-soft: #eaf3fa;
+
+  /* Legacy aliases (kept for backward compat; prefer semantic tokens) */
+  --color-background: var(--color-bg);
+  --color-card: var(--color-surface);
+  --color-growth: var(--green-600);
+
+  /* ---- Spacing scale (Radix-style 4px base) ------------------------- */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+
+  /* ---- Radius scale ------------------------------------------------- */
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 8px;
+  --radius-4: 12px;
+  --radius-5: 16px;
+  --radius-full: 999px;
+
+  /* Legacy radius aliases */
+  --radius-card: var(--radius-4);
+  --radius-button: var(--radius-3);
+  --radius-input: var(--radius-3);
+
+  /* ---- Shadow scale (softened ~35% lighter) ---------------------- */
+  --shadow-1: 0 1px 2px rgb(43 38 32 / 3%);
+  --shadow-2: 0 1px 3px rgb(43 38 32 / 4%);
+  --shadow-3: 0 6px 20px rgb(76 58 38 / 3%);
+  --shadow-4: 0 10px 32px rgb(43 38 32 / 10%);
+
+  /* Legacy shadow aliases */
+  --shadow-card: var(--shadow-2);
+  --shadow-overlay: var(--shadow-4);
+
+  /* ---- Typography scale (Minor Third 1.2, rem, no root override) ---- */
+  --font-size-min: 0.5625rem; /* 9px  — micro labels */
+  --font-size-2xs: 0.625rem; /* 10px — badges, meta */
+  --font-size-xs: 0.6875rem; /* 11px — captions, notes */
+  --font-size-sm: 0.75rem; /* 12px — checklist, small body */
+  --font-size-body: 0.875rem; /* 14px — body, subheaders */
+  --font-size-h4: 1rem; /* 16px — panel titles */
+  --font-size-h3: 1.125rem; /* 18px */
+  --font-size-h2: 1.3125rem; /* 21px — section heads */
+  --font-size-stat: 1.5rem; /* 24px — stat numbers */
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.45;
+  --leading-loose: 1.65;
+
+  /* ---- Icon size scale ---------------------------------------------- */
+  --icon-sm: 14px; /* inline with body text */
+  --icon-md: 16px; /* button-leading icon */
+  --icon-lg: 20px; /* panel / subheader icon */
+  --icon-xl: 28px; /* empty-state small */
+  --icon-2xl: 42px; /* empty-state hero */
+
+  /* ---- Component aliases (Layer 3) ---------------------------------- */
+  --card-radius: var(--radius-4);
+  --card-padding: var(--space-4);
+  --card-padding-tight: var(--space-3);
+  --card-gap: var(--space-3);
+  --card-border: 1px solid var(--color-border);
+
+  --control-radius: var(--radius-3);
+  --control-height-sm: 30px;
+  --control-height-md: 36px;
+  --control-height-lg: 42px;
+  --control-padding-x: var(--space-3);
+
+  /* Button system */
+  --button-height-sm: var(--control-height-sm);
+  --button-height-md: var(--control-height-md);
+  --button-height-lg: var(--control-height-lg);
+  --button-radius: var(--radius-3);
+  --button-padding-x: var(--space-3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 26%, white);
+}

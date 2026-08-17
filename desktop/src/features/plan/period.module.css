@@ -1,0 +1,1039 @@
+/* 计划页样式。
+   背景与容器对齐今日/历史页：透明透出 workspaceMain 的底色与光晕，
+   卡片统一使用 --surface-card / --card-border / --radius-4 / --shadow-3。
+   全部颜色走 global.css 语义 token（为后续主题切换预留），
+   交互组件（按钮/分段/标签/弹窗/日期选择）由 antd ConfigProvider 提供主题。 */
+
+.page {
+  width: min(100%, 1500px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 30px 42px 42px;
+  color: var(--color-text);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.headerTitle {
+  min-width: 0;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-size: clamp(1.75rem, 1.6rem + 0.5vw, 1.875rem);
+  letter-spacing: 0.01em;
+  line-height: 1.12;
+}
+
+.periodButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: var(--card-border);
+  border-radius: var(--radius-3);
+  color: var(--color-text);
+  background: var(--surface-card);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.periodButton:hover {
+  border-color: var(--color-primary);
+}
+
+.periodButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
+  outline-offset: 2px;
+}
+
+.periodChevron {
+  color: var(--color-text-muted);
+}
+
+.topActions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.alert {
+  margin-bottom: 14px;
+}
+
+.planLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 420px);
+  gap: clamp(18px, 2vw, 26px);
+  align-items: start;
+}
+
+.calendarPane {
+  min-width: 0;
+}
+
+.calendarWindow {
+  height: min(76vh, 742px);
+  min-height: 620px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  border: var(--card-border);
+  border-radius: var(--radius-4);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-3);
+  /* 隐藏滚动条：日历直接上下滑动查看，不显示滚动条 */
+  scrollbar-width: none;
+}
+
+.calendarWindow::-webkit-scrollbar {
+  display: none;
+}
+
+.calendarWindow:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
+  outline-offset: 3px;
+}
+
+.calendarMonthCard {
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--surface-card);
+}
+
+.calendarMonthCard:last-child {
+  border-bottom: 0;
+}
+
+.calendarMonthActive {
+  background: var(--surface-panel);
+}
+
+.calendarMonthHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calendarMonthHeader h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.weekdays,
+.bigCalendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.weekdays span {
+  padding: 12px 6px;
+  color: var(--color-text-muted);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.weekdays span:last-child {
+  color: var(--color-error);
+}
+
+.bigCalendarGrid {
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) top / 100% 1px no-repeat,
+    var(--color-border);
+  gap: 1px;
+}
+
+.dayCell {
+  position: relative;
+  display: grid;
+  min-height: clamp(96px, 10.2vh, 122px);
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease;
+}
+
+.dayCell:hover {
+  z-index: 1;
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.dayCell:focus-visible {
+  z-index: 2;
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
+  outline-offset: -2px;
+}
+
+.dayNumber {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.dayToday .dayNumber {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  color: white;
+  background: var(--color-primary);
+}
+
+.sundayCell .dayNumber {
+  color: var(--color-error);
+}
+
+.sundayCell.dayToday .dayNumber {
+  color: white;
+}
+
+.weekSelected {
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+}
+
+.monthSelected {
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+}
+
+.yearSelected {
+  background: color-mix(in srgb, var(--color-primary) 2%, var(--color-surface));
+}
+
+.daySelected {
+  z-index: 2;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-primary) 64%, transparent);
+}
+
+.dateOutside {
+  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface-warm) 58%, var(--color-surface));
+  opacity: 0.62;
+}
+
+/* ---- 右侧计划清单模块 ---- */
+
+.planModule {
+  position: sticky;
+  top: 30px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-name: plan-side;
+  container-type: inline-size;
+  border: var(--card-border);
+  border-radius: var(--radius-4);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-3);
+  /* 与左侧日历窗口同高并随窗口尺寸自适应（同一高度公式） */
+  height: min(76vh, 742px);
+  min-height: 620px;
+}
+
+.segment {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.segment :global(.ant-segmented) {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 12px;
+}
+
+.segment :global(.ant-segmented-item) {
+  border-radius: var(--radius-3);
+}
+
+.panel {
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelBody {
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 20px;
+}
+
+/* 模块底部工具区：复盘 / 滚动到下周 落在右下角 */
+.planFooter {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* 清单头：对齐今日页「日程清单」头 */
+.planListHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.planListTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-h4);
+  font-weight: 650;
+}
+
+.planListTitle svg {
+  color: var(--color-primary);
+}
+
+.planListSummary {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.planCount {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  background: var(--color-elevated);
+  font-style: normal;
+  font-size: 11px;
+}
+
+.planDetail {
+  display: grid;
+  gap: 12px;
+}
+
+.planChecklist {
+  display: grid;
+  gap: 4px;
+}
+
+/* 清单行：对齐今日页「日程清单」——任务=方形勾选钮，记录=圆点，支持拖动排序 */
+.planCheckRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background: var(--color-surface-warm);
+  transition: border-color 0.16s ease;
+}
+
+.planCheckRow:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+}
+
+.planCheckRowDragging {
+  opacity: 0.45;
+}
+
+.planDragHandle {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 22px;
+  place-items: center;
+  color: var(--color-text-muted);
+  cursor: grab;
+}
+
+.planDragHandle:active {
+  cursor: grabbing;
+}
+
+.planDragHandle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.planDragPreview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-3);
+  color: var(--color-text);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-4);
+  font-size: 13px;
+}
+
+.planCheck,
+.planCheckDone {
+  display: grid;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-1);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.planCheck svg,
+.planCheckDone svg {
+  width: 14px;
+  height: 14px;
+}
+
+.planCheck:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.planCheckDone {
+  color: white;
+  background: var(--green-600);
+  border-color: var(--green-600);
+}
+
+.planRecordDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+  opacity: 0.4;
+}
+
+.planRowContent {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.planRowContent strong {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.45;
+}
+
+.planRowContentDone {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.planRowAction {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.planRowAction:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.planRowAction:last-child:hover {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+.planRowAction svg {
+  width: 16px;
+  height: 16px;
+}
+
+.planListEmptyHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.empty {
+  display: grid;
+  min-height: 320px;
+  place-content: center;
+  padding: 24px 0;
+}
+
+.empty :global(.ant-empty-description) {
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+/* ---- 新建/编辑计划弹窗（参考今日「新增日程」布局） ---- */
+
+.addPlanForm {
+  display: grid;
+  gap: 17px;
+}
+
+.createKindGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.createKindCard {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.createKindCard:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-2);
+}
+
+.createKindCard:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
+  outline-offset: 2px;
+}
+
+.createKindCardActive {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.createKindCard svg {
+  color: var(--color-primary);
+}
+
+.createKindCard strong {
+  font-size: 14px;
+}
+
+.createKindCard span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.addPlanField {
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+
+.addPlanField > span,
+.addPlanFieldset legend {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.addPlanField > span em {
+  color: var(--color-error-strong);
+  font-style: normal;
+}
+
+.addPlanField small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.addPlanDatePicker {
+  width: 100%;
+}
+
+.addPlanField textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-input);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+}
+
+.addPlanField textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.addPlanContentField {
+  gap: 7px;
+}
+
+.addPlanCharCount {
+  justify-self: end;
+}
+
+.addPlanFieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.addPlanFieldset legend {
+  margin-bottom: 7px;
+}
+
+.typeChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.typeChoices button {
+  min-height: 40px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-3);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.typeChoices button:hover {
+  border-color: var(--color-primary);
+}
+
+.typeChoices button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.addPlanError {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 12px;
+}
+
+.addPlanActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- 响应式 ---- */
+
+@media (max-width: 1180px) {
+  .planLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .planModule {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+
+  .panelBody {
+    max-height: 56vh;
+  }
+
+  .calendarWindow {
+    min-height: auto;
+  }
+}
+
+@container plan-side (max-width: 350px) {
+  .panelBody {
+    padding-inline: 16px;
+  }
+
+  .empty {
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 22px;
+  }
+
+  .header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topActions {
+    justify-content: flex-start;
+  }
+
+  .calendarWindow {
+    height: 68vh;
+    min-height: 520px;
+  }
+
+  .dayCell {
+    min-height: 78px;
+    padding: 9px;
+  }
+
+  .dayNumber {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 16px;
+  }
+
+  .calendarWindow {
+    min-height: 460px;
+    border-radius: var(--radius-4);
+  }
+
+  .calendarMonthHeader {
+    padding: 10px 12px;
+  }
+
+  .weekdays span {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .dayCell {
+    min-height: 56px;
+    padding: 7px;
+  }
+}
+
+
+/* 周视图工具区（R-163）：复盘与滚动到下周。 */
+.weekTools {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* 周工具按钮：全部走语义 token（CSS 变量），主题切换零改动。 */
+.weekToolButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: var(--card-border);
+  border-radius: var(--radius-3);
+  background: var(--surface-card);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.weekToolButton:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.weekToolButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
+  outline-offset: 2px;
+}
+
+.weekToolButtonPrimary {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.weekToolButtonPrimary:hover {
+  border-color: transparent;
+  background: var(--color-primary-hover);
+  color: #fff;
+}
+
+.reviewCompare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.reviewColumn {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  padding: 10px 12px;
+  background: var(--surface-card);
+}
+
+.reviewColumn h4 {
+  margin: 0 0 8px;
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+.reviewPre {
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--color-text);
+}
+
+.reviewPlanList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: var(--font-size-sm);
+}
+
+.reviewPlanDone {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.reviewHint {
+  margin: 4px 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.reviewInput {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font: inherit;
+  font-size: var(--font-size-body);
+  resize: vertical;
+}
+
+.reviewInput:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.rolloverPick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.rolloverItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: var(--surface-warm);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.rolloverPreview p {
+  margin: 0 0 8px;
+  font-size: var(--font-size-body);
+}
+
+/* 计划页「日」粒度面板（R-167）。 */
+.dayPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dayPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dayPanelTitle {
+  font-size: var(--font-size-h4);
+  font-weight: 650;
+}
+
+.dayPanelHint {
+  margin: 8px 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-muted);
+}
+
+.dayPanelEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 0 18px;
+  color: var(--color-text-muted);
+}
+
+.dayScheduleList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dayScheduleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  background: var(--surface-warm);
+  font-size: var(--font-size-body);
+}
+
+.dayScheduleCheck,
+.dayScheduleDot {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.dayScheduleDot {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dayScheduleContent {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dayScheduleTime {
+  flex: none;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dayScheduleCategory {
+  flex: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.dayScheduleAction {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.dayScheduleAction:hover {
+  color: var(--color-primary);
+}
+
+.dayPanelAdd {
+  align-self: flex-start;
+}

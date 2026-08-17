@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "hashAlgorithm": "fnv1a-64",
+  "derivedIds": [
+    "derived-list-item-7d3656747670703a",
+    "derived-list-item-7d365774767071ed"
+  ],
+  "unknownFileHash": "5079b934352d9af8",
+  "planProjection": {
+    "period": { "kind": "week", "key": "2026-W33" },
+    "path": "计划/周/2026-W33.md",
+    "headings": [
+      { "level": 2, "text": "健康", "lineNumber": 3, "anchor": "健康" },
+      { "level": 3, "text": "工作", "lineNumber": 12, "anchor": "工作" }
+    ],
+    "checkboxes": [
+      { "checked": false, "text": "跑步 3 次", "lineNumber": 4, "heading": "健康" },
+      { "checked": true, "text": "发布 v0.5", "lineNumber": 13, "heading": "工作" }
+    ],
+    "links": [
+      { "text": "年度方向", "target": "计划/年/2026.md#健康", "lineNumber": 5 }
+    ]
+  }
+}

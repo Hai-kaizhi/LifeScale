@@ -1,0 +1,5 @@
+{
+  "build": {
+    "devUrl": "http://localhost:1420/?mockScenario=v011-complete&mockReset=1"
+  }
+}

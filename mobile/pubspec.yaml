@@ -1,0 +1,85 @@
+name: lifescale_mobile
+description: "LifeScale 移动端 — 跨端文件内核与 Android 本地闭环（v0.2）。本地优先个人记录工具，活动仓库文件为唯一持久化真相。"
+publish_to: "none"
+
+version: 0.5.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # 状态管理与路由
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+
+  # 网络（R-130 Android 端注册：与后端 HTTP 契约对接）
+  dio: ^5.7.0
+
+  # 安全存储（R-130 Android Keystore 存 token）
+  flutter_secure_storage: ^9.2.2
+
+  # 本地优先：文件系统 / 偏好 / 路径
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  shared_preferences: ^2.3.3
+
+  # 衍生缓存（R-INF-204：FTS5 可重建索引，非业务真相）
+  sqflite: ^2.4.1
+
+  # 云同步网络可用性监听（蜂窝、Wi-Fi、以太网均允许）
+  connectivity_plus: ^6.1.1
+
+  # 工具
+  crypto: ^3.0.5
+  uuid: ^4.5.1
+  collection: ^1.18.0
+  intl: any
+
+  # Markdown 渲染（R-116 知识库编辑器预览模式；源码模式用原生 TextField）
+  flutter_markdown: ^0.7.7
+
+  # v0.2.3 导出与分享（固定版本，兼容 Flutter 3.32 / Dart 3.8）
+  archive: 4.0.9
+  share_plus: 11.1.0
+  screenshot: 3.0.0
+
+  # 模型序列化（跨端契约 1:1 对齐桌面 lifescale-core 的 camelCase）
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+  # 应用图标生成（源图 assets/icons/brand/app_icon_source_1024.png）
+  flutter_launcher_icons: ^0.14.3
+
+  # 代码生成
+  build_runner: ^2.4.13
+  freezed: ^2.5.7
+  json_serializable: ^6.8.0
+
+  # 测试期 FFI（桌面跑单测用，不进运行时）
+  sqflite_common_ffi: ^2.3.4
+
+# 应用图标：dart run flutter_launcher_icons
+# 源图为白底蓝笑脸官方源图（与桌面端/中台同源，见 99-shared/brand）
+flutter_launcher_icons:
+  image_path: "assets/icons/brand/app_icon_source_1024.png"
+  android: true
+  ios: false
+  min_sdk_android: 24
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/brand/

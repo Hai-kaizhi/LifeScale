@@ -1,0 +1,442 @@
+.settingsModal :global(.ant-modal-content) {
+  height: min(600px, calc(100vh - 48px));
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
+.settingsModal :global(.ant-modal-header) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.modalAccessibleTitle {
+  display: inline;
+}
+
+.settingsModal :global(.ant-modal-close) {
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+
+.settingsModal :global(.ant-modal-body) {
+  height: 100%;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  height: 100%;
+}
+
+.layout > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 12px;
+  overflow-y: auto;
+  background: var(--color-elevated);
+  border-right: 1px solid var(--color-border);
+}
+
+.sidebarTitle {
+  margin: 6px 0 18px;
+  padding-left: 39px;
+  color: var(--color-text);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.layout > nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--color-text-secondary);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.layout > nav button:hover,
+.layout > nav button[aria-current="page"] {
+  color: var(--orange-700);
+  background: var(--color-surface-warm);
+}
+
+.layout > nav svg {
+  width: 17px;
+}
+
+.layout > main {
+  min-width: 0;
+  padding: 28px 30px;
+  overflow-y: auto;
+  background: var(--color-surface-warm);
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.backBtn:hover {
+  color: var(--color-primary);
+}
+
+.paneHeading {
+  margin-bottom: 24px;
+}
+
+.paneHeading h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 22px;
+}
+
+.paneHeading p,
+.guestCard p,
+.accountHero p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.guestCard,
+.accountHero,
+.vaultCard,
+.detailCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-1);
+}
+
+.guestCard > div:nth-child(2),
+.accountHero > div,
+.vaultCard > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.guestCard h3,
+.accountHero h3 {
+  margin: 0 0 5px;
+  color: var(--color-text);
+}
+
+.largeAvatar {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--orange-700);
+  font-size: 20px;
+  font-weight: 800;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--orange-200);
+  border-radius: 16px;
+}
+
+.largeAvatar svg {
+  width: 24px;
+}
+
+.inlineActions {
+  display: flex;
+  gap: 8px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.summaryGrid button {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.summaryGrid button:hover {
+  border-color: var(--orange-300);
+  box-shadow: var(--shadow-2);
+}
+
+.summaryGrid svg {
+  width: 20px;
+  color: var(--workspace-orange);
+}
+
+.summaryGrid span,
+.accountHero small,
+.detailCard small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vaultCard {
+  align-items: flex-start;
+}
+
+.vaultIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--orange-700);
+  background: var(--color-primary-soft);
+  border-radius: 10px;
+}
+
+.vaultIcon svg {
+  width: 20px;
+}
+
+.vaultCard small,
+.vaultCard strong,
+.vaultCard span {
+  display: block;
+}
+
+.vaultCard strong {
+  margin: 2px 0 5px;
+  color: var(--color-text);
+}
+
+.vaultCard span {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailCard {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.detailCard dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px 18px;
+  width: 100%;
+  margin: 0;
+}
+
+.detailCard dt {
+  color: var(--color-text-muted);
+}
+
+.detailCard dd {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.detailCard > :global(.ant-btn) {
+  align-self: flex-start;
+}
+
+.profileRow {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profileRow:last-child {
+  border-bottom: 0;
+}
+
+.profileLabel {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.profileValue {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nicknameForm {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: minmax(0, 1fr) 32px 32px;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+}
+
+.nicknameForm :global(.ant-form-item) {
+  margin: 0;
+}
+
+.nicknameForm :global(.ant-btn) {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.sessionToolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sessionList {
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.sessionItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sessionItem:last-child {
+  border-bottom: 0;
+}
+
+.sessionMeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sessionTitle {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.sessionActions {
+  flex: none;
+}
+
+.sessionEmpty {
+  padding: 28px 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.sessionIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--orange-700);
+  background: var(--color-primary-soft);
+  border-radius: 8px;
+}
+
+.sessionIcon svg {
+  width: 18px;
+}
+
+.sessionTimes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.actionList {
+  display: grid;
+  gap: 10px;
+}
+
+.actionList button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.actionList button:hover {
+  border-color: var(--orange-300);
+}
+
+.actionList button > svg {
+  width: 21px;
+  color: var(--workspace-orange);
+}
+
+.actionList span,
+.featureLead span {
+  display: grid;
+  gap: 3px;
+}
+
+.dangerAction strong,
+.dangerAction > svg {
+  color: var(--color-error) !important;
+}
+
+.featureLead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.featureLead > svg {
+  width: 28px;
+  color: var(--workspace-orange);
+}

@@ -1,0 +1,156 @@
+.cloudFiles {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e7e1d6);
+  border-radius: 14px;
+}
+
+.cloudHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cloudHeader strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text, #3d362f);
+}
+
+.cloudSummary {
+  flex: 1;
+  font-size: 12px;
+  color: var(--color-text-muted, #81766a);
+}
+
+.cloudRefresh {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  color: var(--color-text-muted, #81766a);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cloudRefresh:hover {
+  color: var(--orange-700, #b0612f);
+  background: var(--color-primary-soft, #fdf3ec);
+}
+
+.cloudRefresh:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.cloudState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 8px;
+  color: var(--color-text-muted, #81766a);
+  font-size: 12px;
+}
+
+.cloudState strong {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text, #3d362f);
+}
+
+.cloudSpin {
+  animation: cloudFilesSpin 1s linear infinite;
+}
+
+@keyframes cloudFilesSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cloudError {
+  margin-bottom: 4px;
+}
+
+.cloudTree {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+  border-top: 1px solid var(--color-border, #e7e1d6);
+}
+
+.cloudRow {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.cloudRowMain {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 6px 4px 0;
+  padding-left: calc(2px + var(--cloud-depth, 0) * 16px);
+  color: var(--color-text, #3d362f);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cloudRowMain:not(button) {
+  cursor: default;
+}
+
+.cloudRowMain:hover {
+  background: var(--color-primary-soft, #fdf3ec);
+}
+
+.cloudChevron {
+  display: inline-grid;
+  width: 16px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--color-text-muted, #81766a);
+}
+
+.cloudLeafIndent {
+  display: inline-block;
+  width: 16px;
+  flex: 0 0 auto;
+}
+
+.cloudFolderIcon {
+  flex: 0 0 auto;
+  color: var(--orange-700, #b0612f);
+}
+
+.cloudFileIcon {
+  flex: 0 0 auto;
+  color: var(--color-text-muted, #81766a);
+}
+
+.cloudName {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloudMeta {
+  flex: 0 0 auto;
+  margin-left: 10px;
+  font-size: 11px;
+  color: var(--color-text-muted, #81766a);
+}

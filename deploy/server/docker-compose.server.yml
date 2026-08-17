@@ -1,0 +1,127 @@
+# ============================================================================
+# LifeScale 服务器生产编排（宝塔 Nginx 反代版：backend + MySQL + Redis）
+# ----------------------------------------------------------------------------
+# 流量路径：客户端 → 宝塔 Nginx:443(HTTPS) → 127.0.0.1:18080(backend 容器)
+# 部署目录：/opt/lifescale/（compose 文件 + .env + backend/{Dockerfile, jar}）
+# 用法：cd /opt/lifescale && sudo docker compose -f docker-compose.server.yml --env-file .env up -d --build
+#
+# 与本地 infra-compose 的区别：
+#   - MySQL/Redis 不映射宿主机端口（仅容器网络），如需调试用 SSH 隧道并解开注释
+#   - Redis 开启 requirepass + AOF 持久化
+#   - backend 镜像由本目录 backend/Dockerfile + 开发机构建好的 jar 构建（服务器不装 Maven）
+#   - 对象存储默认 local（/data/sync 卷）；未来切 MinIO 再加服务
+# ============================================================================
+name: lifescale
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lifescale-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lifescale}
+      MYSQL_USER: ${MYSQL_USER:-lifescale}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?必须在 .env 设置 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?必须在 .env 设置 MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - lifescale-mysql-data:/var/lib/mysql
+    # 调试时解开（SSH 隧道访问）：
+    # ports:
+    #   - "127.0.0.1:13306:3306"
+    networks:
+      - lifescale-net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: lifescale-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?必须在 .env 设置 REDIS_PASSWORD}
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - lifescale-redis-data:/data
+    networks:
+      - lifescale-net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: lifescale/backend:latest
+    container_name: lifescale-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # 数据库（容器网络主机名 = 服务名）
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lifescale}
+      MYSQL_USER: ${MYSQL_USER:-lifescale}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # JWT（无默认值，未注入直接启动失败）
+      JWT_SECRET: ${JWT_SECRET:?必须在 .env 设置 JWT_SECRET}
+      JWT_ISSUER: ${JWT_ISSUER:-lifescale}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-lifescale-client}
+      # 邮件（生产必须真实发信）
+      MAIL_HOST: ${MAIL_HOST:?必须在 .env 设置 MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:?必须在 .env 设置 MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?必须在 .env 设置 MAIL_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM:?必须在 .env 设置 MAIL_FROM}
+      # 同步对象存储（默认本地卷）
+      SYNC_STORAGE_TYPE: ${SYNC_STORAGE_TYPE:-local}
+      SYNC_LOCAL_ROOT: /data/sync
+      # 中台超级管理员预置（首次启动插入，已存在则跳过）
+      ADMIN_BOOTSTRAP_USERNAME: ${ADMIN_BOOTSTRAP_USERNAME:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      TZ: Asia/Shanghai
+    volumes:
+      - lifescale-sync-data:/data/sync
+      - lifescale-backend-logs:/app/logs
+    ports:
+      - "127.0.0.1:18080:18080"   # 仅绑定本机，由宝塔 Nginx 反代
+    networks:
+      - lifescale-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:18080/api/ping >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+networks:
+  lifescale-net:
+    name: lifescale-net
+    driver: bridge
+
+volumes:
+  lifescale-mysql-data:
+    name: lifescale-mysql-data
+  lifescale-redis-data:
+    name: lifescale-redis-data
+  lifescale-sync-data:
+    name: lifescale-sync-data
+  lifescale-backend-logs:
+    name: lifescale-backend-logs

@@ -1,0 +1,124 @@
+.paneHeading {
+  margin-bottom: 18px;
+}
+
+.paneHeading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.paneHeading p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.stateCard {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.stateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--orange-700);
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.stateIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.stateCard strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+/* 主信息区：纵向堆叠标题行/副信息/配额条 */
+.stateMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 标题行：标题 + 状态 Tag 横向排列 */
+.stateTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stateTitleRow strong {
+  display: inline;
+}
+
+/* 副信息行：最近同步时间/待上传/冲突，小字灰色，点号分隔 */
+.stateMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 配额进度条：紧凑 */
+.quotaBar {
+  margin: 0;
+  max-width: 320px;
+}
+
+.stateCard p {
+  margin: 2px 0 6px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.statusTag {
+  margin: 0;
+}
+
+/* 已开启状态卡的操作按钮组（刷新 + 关闭） */
+.enabledActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 内联提示（失败 Alert）与状态卡之间留白 */
+.inlineNotice {
+  margin-top: 14px;
+}
+
+/* 执行中 Modal 内容 */
+.runningBody {
+  padding: 8px 0;
+}
+
+.runningLabel {
+  margin: 0 0 12px;
+  color: var(--color-text);
+  font-size: 14px;
+}
