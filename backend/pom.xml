@@ -22,7 +22,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mybatis-plus.version>3.5.9</mybatis-plus.version>
         <knife4j.version>4.5.0</knife4j.version>
-        <nimbus-jose.version>9.40</nimbus-jose.version>
+        <nimbus-jose.version>10.9.1</nimbus-jose.version>
         <minio.version>8.5.12</minio.version>
     </properties>
 
