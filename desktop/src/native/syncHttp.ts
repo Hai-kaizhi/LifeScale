@@ -1,4 +1,7 @@
 import type { SyncError } from "../domain/model";
+import { refreshAccessTokenShared, resolveApiBase } from "./tokenRefresh";
+
+export { resolveApiBase };
 
 /**
  * 共享的 sync 远端 HTTP 基础（v0.4.0）。
@@ -22,17 +25,6 @@ export type SyncOutcome<T> = { ok: true; value: T } | { ok: false; error: SyncEr
 
 /** 鉴权失败业务码（命中时触发刷新重试）。 */
 const AUTH_FAILURE_CODES = new Set([40101, 40102, 40103]);
-
-/** 默认后端基地址（与 HttpAccountPort 一致）。 */
-const DEFAULT_API_BASE = "http://localhost:18080";
-
-export function resolveApiBase(): string {
-  const injected = import.meta.env.VITE_LIFESCALE_API_BASE as string | undefined;
-  if (typeof injected === "string" && injected.length > 0) {
-    return injected;
-  }
-  return DEFAULT_API_BASE;
-}
 
 /**
  * 会话存储契约（与 HttpAccountPort 的 HttpAccountSessionStore 一致）。
@@ -59,7 +51,6 @@ export async function syncAuthedRequest<T>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   body: unknown,
   options: SyncHttpOptions,
-  refreshInFlightRef: { current: Promise<string | null> | null },
 ): Promise<SyncOutcome<T>> {
   const baseUrl = options.baseUrl ?? resolveApiBase();
   const store = options.sessionStore;
@@ -73,43 +64,12 @@ export async function syncAuthedRequest<T>(
     return first.outcome;
   }
 
-  // 401：尝试刷新（单飞防并发）
-  const retryToken = await refreshOnce(store, refreshInFlightRef);
+  // 401：走跨端口共享单飞刷新（见 tokenRefresh.ts）后重试一次
+  const retryToken = await refreshAccessTokenShared(store);
   if (retryToken === null) {
     return syncErr<T>({ code: 40101, message: "登录状态已失效，请重新登录。" });
   }
   return (await rawRequest<T>(baseUrl, path, method, retryToken, body)).outcome;
-}
-
-async function refreshOnce(
-  store: SyncSessionStore,
-  ref: { current: Promise<string | null> | null },
-): Promise<string | null> {
-  ref.current ??= performRefresh(store).finally(() => {
-    ref.current = null;
-  });
-  return ref.current;
-}
-
-async function performRefresh(store: SyncSessionStore): Promise<string | null> {
-  const session = store.getSession();
-  if (session === null) {
-    return null;
-  }
-  const baseUrl = resolveApiBase();
-  const outcome = await rawRequest<{ accessToken: string; refreshToken: string }>(
-    baseUrl,
-    "/auth/refresh",
-    "POST",
-    null,
-    { refreshToken: session.refreshToken, platform: "DESKTOP" },
-  );
-  if (!outcome.outcome.ok) {
-    store.clearSession();
-    return null;
-  }
-  store.updateTokens(outcome.outcome.value.accessToken, outcome.outcome.value.refreshToken);
-  return outcome.outcome.value.accessToken;
 }
 
 interface RawResult<T> {
@@ -181,7 +141,6 @@ export async function syncAuthedRaw<T>(
   method: "POST" | "PUT",
   body: ArrayBuffer | Uint8Array,
   options: SyncHttpOptions,
-  refreshInFlightRef: { current: Promise<string | null> | null },
 ): Promise<SyncOutcome<T>> {
   const baseUrl = options.baseUrl ?? resolveApiBase();
   const store = options.sessionStore;
@@ -193,7 +152,7 @@ export async function syncAuthedRaw<T>(
   if (!AUTH_FAILURE_CODES.has(first.code) || store === undefined) {
     return first.outcome;
   }
-  const retryToken = await refreshOnce(store, refreshInFlightRef);
+  const retryToken = await refreshAccessTokenShared(store);
   if (retryToken === null) {
     return syncErr<T>({ code: 40101, message: "登录状态已失效，请重新登录。" });
   }
@@ -251,7 +210,6 @@ async function rawRequestBytes<T>(
 export async function syncAuthedDownload(
   path: string,
   options: SyncHttpOptions,
-  refreshInFlightRef: { current: Promise<string | null> | null },
 ): Promise<{ ok: true; value: ArrayBuffer } | { ok: false; error: SyncError }> {
   const baseUrl = options.baseUrl ?? resolveApiBase();
   const store = options.sessionStore;
@@ -263,7 +221,7 @@ export async function syncAuthedDownload(
   if (first.status !== 401 || store === undefined) {
     return first.outcome;
   }
-  const retryToken = await refreshOnce(store, refreshInFlightRef);
+  const retryToken = await refreshAccessTokenShared(store);
   if (retryToken === null) {
     return { ok: false, error: { code: 40101, message: "登录状态已失效，请重新登录。" } };
   }

@@ -17,11 +17,13 @@ import type {
   VersionHistoryResponse,
 } from "../domain/model";
 import {
+  resolveApiBase,
   syncAuthedDownload,
   syncAuthedRaw,
   syncAuthedRequest,
   type SyncHttpOptions,
 } from "./syncHttp";
+import { refreshAccessTokenShared } from "./tokenRefresh";
 
 /**
  * 生产 `SyncPort` 适配器（v0.4.0/v0.4.1）：调远端 lifescale-backend 的 /sync 端点。
@@ -36,8 +38,6 @@ import {
  */
 export class HttpSyncPort implements SyncPort {
   private readonly options: SyncHttpOptions;
-  /** 单飞刷新引用：并发 401 时只触发一次刷新。实例级持有以保证引用稳定。 */
-  private readonly refreshRef = { current: null as Promise<string | null> | null };
 
   constructor(options?: SyncHttpOptions) {
     this.options = options ?? {};
@@ -45,15 +45,15 @@ export class HttpSyncPort implements SyncPort {
 
   async getStatus(accessToken: string): Promise<{ ok: true; value: SyncCloudStatus } | { ok: false; error: SyncError }> {
     void accessToken;
-    return syncAuthedRequest<SyncCloudStatus>("/sync/status", "GET", null, this.options, this.refreshRef);
+    return syncAuthedRequest<SyncCloudStatus>("/sync/status", "GET", null, this.options);
   }
 
-  async getVault(_accessToken: string): Promise<{ ok: true; value: VaultResponse } | { ok: false; error: SyncError }> {
-    return syncAuthedRequest<VaultResponse>("/sync/vault", "GET", null, this.options, this.refreshRef);
+  async getVault(accessToken: string): Promise<{ ok: true; value: VaultResponse } | { ok: false; error: SyncError }> {
+    return syncAuthedRequest<VaultResponse>("/sync/vault", "GET", null, this.options);
   }
 
-  async getManifest(_accessToken: string): Promise<{ ok: true; value: SyncManifest } | { ok: false; error: SyncError }> {
-    return syncAuthedRequest<SyncManifest>("/sync/manifest", "GET", null, this.options, this.refreshRef);
+  async getManifest(accessToken: string): Promise<{ ok: true; value: SyncManifest } | { ok: false; error: SyncError }> {
+    return syncAuthedRequest<SyncManifest>("/sync/manifest", "GET", null, this.options);
   }
 
   async analyze(
@@ -65,7 +65,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       { localEntries },
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -84,7 +83,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       req,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -106,7 +104,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       req,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -121,7 +118,6 @@ export class HttpSyncPort implements SyncPort {
       "GET",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -134,7 +130,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       req,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -147,7 +142,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       req,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -182,7 +176,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       content,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -197,7 +190,6 @@ export class HttpSyncPort implements SyncPort {
       "GET",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -210,7 +202,6 @@ export class HttpSyncPort implements SyncPort {
     return syncAuthedDownload(
       `/sync/objects/${encodeURIComponent(objectId)}/content${query}`,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -232,19 +223,17 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
   async getQuota(
-    _accessToken: string,
+    accessToken: string,
   ): Promise<{ ok: true; value: QuotaInfo } | { ok: false; error: SyncError }> {
     return syncAuthedRequest<QuotaInfo>(
       "/sync/quota",
       "GET",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -259,7 +248,6 @@ export class HttpSyncPort implements SyncPort {
       "GET",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -273,19 +261,17 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       req,
       this.options,
-      this.refreshRef,
     );
   }
 
   async listConflicts(
-    _accessToken: string,
+    accessToken: string,
   ): Promise<{ ok: true; value: ConflictResponse } | { ok: false; error: SyncError }> {
     return syncAuthedRequest<ConflictResponse>(
       "/sync/conflicts",
       "GET",
       null,
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -299,7 +285,6 @@ export class HttpSyncPort implements SyncPort {
       "POST",
       { action },
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -315,7 +300,6 @@ export class HttpSyncPort implements SyncPort {
       "PUT",
       { path: dirPath, mutationId },
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -329,7 +313,6 @@ export class HttpSyncPort implements SyncPort {
       "DELETE",
       { path: dirPath, mutationId },
       this.options,
-      this.refreshRef,
     );
   }
 
@@ -341,7 +324,7 @@ export class HttpSyncPort implements SyncPort {
     objectId: string,
     req: { mutationId: string; path: string },
   ): Promise<{ ok: true; value: undefined } | { ok: false; error: SyncError }> {
-    const baseUrl = this.options.baseUrl ?? resolveBase();
+    const baseUrl = this.options.baseUrl ?? resolveApiBase();
     const store = this.options.sessionStore;
     const session = store?.getSession() ?? null;
     if (session === null) {
@@ -350,7 +333,7 @@ export class HttpSyncPort implements SyncPort {
     const outcome = await this.rawDelete(baseUrl, objectId, req, session.accessToken);
     if (outcome.code === 40101 || outcome.code === 40102 || outcome.code === 40103) {
       if (store) {
-        const retry = await this.refreshForDelete();
+        const retry = await refreshAccessTokenShared(store);
         if (retry) {
           return (await this.rawDelete(baseUrl, objectId, req, retry)).outcome;
         }
@@ -385,46 +368,5 @@ export class HttpSyncPort implements SyncPort {
         outcome: { ok: false, error: { code: 0, message: "无法连接到 LifeScale 服务，请检查网络后重试。" } },
       };
     }
-  }
-
-  private async refreshForDelete(): Promise<string | null> {
-    const store = this.options.sessionStore;
-    if (!store) return null;
-    this.refreshRef.current ??= performRefreshShared(store).finally(() => {
-      this.refreshRef.current = null;
-    });
-    return this.refreshRef.current;
-  }
-}
-
-function resolveBase(): string {
-  const injected = import.meta.env.VITE_LIFESCALE_API_BASE as string | undefined;
-  return typeof injected === "string" && injected.length > 0 ? injected : "http://localhost:18080";
-}
-
-async function performRefreshShared(store: {
-  getSession(): { accessToken: string; refreshToken: string } | null;
-  updateTokens(accessToken: string, refreshToken: string): void;
-  clearSession(): void;
-}): Promise<string | null> {
-  const session = store.getSession();
-  if (session === null) return null;
-  const baseUrl = resolveBase();
-  try {
-    const response = await fetch(`${baseUrl}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken: session.refreshToken, platform: "DESKTOP" }),
-    });
-    const env = (await response.json()) as { code: number; data: { accessToken: string; refreshToken: string } | null };
-    if (env.code !== 0 || !env.data) {
-      store.clearSession();
-      return null;
-    }
-    store.updateTokens(env.data.accessToken, env.data.refreshToken);
-    return env.data.accessToken;
-  } catch {
-    store.clearSession();
-    return null;
   }
 }

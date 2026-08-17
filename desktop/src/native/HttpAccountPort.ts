@@ -3,6 +3,7 @@ import {
   okAccount,
   type AccountResult,
 } from "../domain/errors";
+import { refreshAccessTokenShared } from "./tokenRefresh";
 import type {
   EmailChangeConfirmRequest,
   EmailChangeRequest,
@@ -86,7 +87,6 @@ export class HttpAccountPort implements AccountPort {
   private readonly baseUrl: string;
   private readonly getDeviceId: (() => Promise<string | undefined>) | undefined;
   private readonly sessionStore: HttpAccountSessionStore | undefined;
-  private refreshInFlight: Promise<string | null> | null = null;
 
   constructor(options?: string | HttpAccountPortOptions) {
     const normalized = typeof options === "string" ? { baseUrl: options } : options;
@@ -292,33 +292,10 @@ export class HttpAccountPort implements AccountPort {
   }
 
   private async refreshAccessToken(): Promise<string | null> {
-    this.refreshInFlight ??= this.performRefresh().finally(() => {
-      this.refreshInFlight = null;
-    });
-    return this.refreshInFlight;
-  }
-
-  private async performRefresh(): Promise<string | null> {
-    const session = this.sessionStore?.getSession();
-    if (session === null || session === undefined) {
+    if (this.sessionStore === undefined) {
       return null;
     }
-    const request = await this.withDevice<RefreshRequest>({ refreshToken: session.refreshToken });
-    const outcome = await this.rawRequest<RefreshResponse>(
-      "/auth/refresh",
-      "POST",
-      null,
-      request,
-    );
-    if (!outcome.result.ok) {
-      this.sessionStore?.clearSession();
-      return null;
-    }
-    this.sessionStore?.updateTokens(
-      outcome.result.value.accessToken,
-      outcome.result.value.refreshToken,
-    );
-    return outcome.result.value.accessToken;
+    return refreshAccessTokenShared(this.sessionStore);
   }
 
   /** 底层 JSON 请求（无鉴权），返回统一结果。 */
